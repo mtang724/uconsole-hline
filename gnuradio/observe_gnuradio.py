@@ -7,15 +7,17 @@ Builds an averaged power spectral density (PSD) via long integration,
 saves it to a .npy file, and prints the peak bin near 1420.4 MHz.
 
 Run:
-    python3 ~/hline/observe_gnuradio.py
+    python3 gnuradio/observe_gnuradio.py
 
-Tweak DURATION_S and N_FFT below.
+Outputs are written to <repo>/out/psd.{npy,txt}. Tweak DURATION_S and N_FFT
+below.
 """
 from gnuradio import gr, blocks, fft
 from gnuradio.fft import window
 import osmosdr
 import numpy as np
-import time, sys
+import time, sys, os
+from pathlib import Path
 
 # ---- knobs --------------------------------------------------------------
 CENTER_FREQ = 1_420_400_000          # Hz
@@ -23,9 +25,12 @@ SAMP_RATE   = 2_400_000              # Hz (RTL-SDR practical max)
 RF_GAIN     = 40                     # 0..49
 N_FFT       = 4096                   # FFT bins => ~586 Hz/bin
 DURATION_S  = 60                     # total integration time
-OUT_PSD     = "/home/ming/hline/psd.npy"
-OUT_META    = "/home/ming/hline/psd.txt"
+OUT_DIR     = Path(__file__).resolve().parents[1] / "out"
+OUT_PSD     = str(OUT_DIR / "psd.npy")
+OUT_META    = str(OUT_DIR / "psd.txt")
 # -------------------------------------------------------------------------
+
+OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 TOTAL_SAMPLES = int(SAMP_RATE * DURATION_S)
 
@@ -90,11 +95,11 @@ def main():
     print(f"[+] Averaged {n_frames} FFT frames -> {OUT_PSD}")
     print(f"[+] Metadata -> {OUT_META}")
     print("[+] Plot with:")
-    print("    python3 -c \"import numpy as np, matplotlib.pyplot as plt; "
-          "f,p=np.load('/home/ming/hline/psd.npy'); "
-          "plt.plot(f/1e6, 10*np.log10(p)); plt.xlabel('MHz'); "
-          "plt.ylabel('dB'); plt.axvline(1420.405751768,color='r',ls='--'); "
-          "plt.savefig('/home/ming/hline/psd.png'); print('psd.png')\"")
+    print(f"    python3 -c \"import numpy as np, matplotlib.pyplot as plt; "
+          f"f,p=np.load('{OUT_PSD}'); "
+          f"plt.plot(f/1e6, 10*np.log10(p)); plt.xlabel('MHz'); "
+          f"plt.ylabel('dB'); plt.axvline(1420.405751768,color='r',ls='--'); "
+          f"plt.savefig('{OUT_DIR / 'psd.png'}'); print('psd.png')\"")
 
 if __name__ == "__main__":
     main()

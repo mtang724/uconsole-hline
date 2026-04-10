@@ -53,8 +53,7 @@ sudo apt purge -y xtrx-dkms      # pulls in, fails to build against Pi kernel
 python3 gnuradio/observe_gnuradio.py     # 60 s integration by default
 ```
 
-Output goes to `~/hline/psd.npy` / `psd.txt` (or wherever the script is
-configured). Plot with any matplotlib snippet — see `docs/gnuradio_pipeline.md`.
+Outputs are written to `out/` inside the repo — see `docs/gnuradio_pipeline.md`.
 
 ### SDR++ pipeline
 
@@ -80,7 +79,7 @@ python3 sdrpp/sdrpp_iq_integrate.py --subtract on off
 chmod +x sdrpp/record_test_iq.sh
 ./sdrpp/record_test_iq.sh 1420400000 5 2400000
 python3 sdrpp/sdrpp_iq_integrate.py \
-    ~/sdrpp_hline/test_raw.iq --raw-u8 \
+    out/test_raw.iq --raw-u8 \
     --rate 2400000 --center 1420400000 --out smoke_test
 ```
 

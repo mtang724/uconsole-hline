@@ -30,7 +30,7 @@ import numpy as np
 
 HI_REST_HZ = 1_420_405_751.768
 DEFAULT_FFT = 4096
-DEFAULT_OUT_DIR = Path.home() / "sdrpp_hline" / "out"
+DEFAULT_OUT_DIR = Path(__file__).resolve().parents[1] / "out"
 
 # --- input readers --------------------------------------------------------
 
@@ -162,7 +162,7 @@ def main():
     ap.add_argument("--fft", type=int, default=DEFAULT_FFT,
                     help=f"FFT size (default {DEFAULT_FFT})")
     ap.add_argument("--out", type=str,
-                    help="Output stem (basename under ~/sdrpp_hline/out/)")
+                    help="Output stem (basename under <repo>/out/)")
     ap.add_argument("--subtract", nargs=2, metavar=("ON", "OFF"),
                     help="Instead of integrating, compute ON/OFF from two saved .npy stems")
     args = ap.parse_args()

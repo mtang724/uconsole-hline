@@ -4,14 +4,15 @@ Hydrogen line (1420.4 MHz) observation using the Virgo library.
 
 Run inside the hline venv:
     source ~/venvs/hline/bin/activate
-    python ~/hline/observe_virgo.py
+    python gnuradio/observe_virgo.py
 
-Output:
-    ~/hline/observation.dat   raw spectrometer output
-    ~/hline/observation.png   plotted spectrum (after virgo.plot)
+Outputs are written to <repo>/out/:
+    observation.dat   raw spectrometer output
+    observation.png   plotted spectrum (after virgo.plot)
 
 Edit LOCATION and POINTING for your site and target.
 """
+from pathlib import Path
 import virgo
 
 # ---- EDIT THESE ----------------------------------------------------------
@@ -20,6 +21,11 @@ AZ_ALT       = "180.0 45.0"        # "az alt"  degrees (takes precedence over RA
 RA_DEC       = "0.0 0.0"           # fallback if AZ_ALT not used
 DURATION_S   = 60                  # total observing time, seconds
 # --------------------------------------------------------------------------
+
+OUT_DIR   = Path(__file__).resolve().parents[1] / "out"
+OBS_FILE  = str(OUT_DIR / "observation.dat")
+PLOT_FILE = str(OUT_DIR / "observation.png")
+OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 obs_parameters = {
     "dev_args":  "rtl=0",          # gr-osmosdr device string
@@ -37,8 +43,7 @@ obs_parameters = {
 }
 
 print(f"[+] Observing H-line for {DURATION_S}s at {obs_parameters['frequency']/1e6} MHz")
-virgo.observe(obs_parameters=obs_parameters,
-              obs_file="/home/ming/hline/observation.dat")
+virgo.observe(obs_parameters=obs_parameters, obs_file=OBS_FILE)
 
 print("[+] Observation complete. Plotting...")
 virgo.plot(obs_parameters=obs_parameters,
@@ -46,6 +51,6 @@ virgo.plot(obs_parameters=obs_parameters,
            f_rest=1_420_405_751.768,   # HI rest frequency
            slope_correction=True,
            dB=True,
-           obs_file="/home/ming/hline/observation.dat",
-           plot_file="/home/ming/hline/observation.png")
-print("[+] Saved plot to ~/hline/observation.png")
+           obs_file=OBS_FILE,
+           plot_file=PLOT_FILE)
+print(f"[+] Saved plot to {PLOT_FILE}")
