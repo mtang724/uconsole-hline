@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.Python
+*.egg-info/
+.venv/
+venv/
+
+# Output artifacts (regenerable)
+out/
+*.npy
+*.png
+*.txt
+!requirements.txt
+
+# Raw IQ and recordings (large, not useful without provenance)
+*.iq
+*.wav
+*.raw
+*.dat
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+*.swp
